@@ -1,0 +1,59 @@
+; HidDrivr: a virtual Xbox controller for XInput.
+[Version]
+Signature   = "$WINDOWS NT$"
+Class       = System
+ClassGuid   = {4D36E97D-E325-11CE-BFC1-08002BE10318}
+Provider    = %Name%
+CatalogFile = hiddrivr.cat
+DriverVer   = 12/30/2026,0.3.0.0
+PnpLockdown = 1
+
+[DestinationDirs]
+DefaultDestDir = 13
+
+[SourceDisksNames]
+1 = %Name%
+
+[SourceDisksFiles]
+hiddrivr.dll = 1
+
+[Manufacturer]
+%Name% = Models,NTamd64.10.0...22000
+
+[Models.NTamd64.10.0...22000]
+%Device% = Install, HidDrivr\Pad
+
+[Install.NT]
+Include   = WUDFRD.inf
+Needs     = WUDFRD.NT
+CopyFiles = Files
+
+[Files]
+hiddrivr.dll
+
+; Games may open it, and the driver itself decides who may feed it.
+[Install.NT.HW]
+Include = WUDFRD.inf
+Needs   = WUDFRD.NT.HW
+AddReg  = Security
+
+[Security]
+HKR,,Security,,"D:P(A;;GA;;;SY)(A;;GA;;;BA)(A;;GRGW;;;WD)"
+
+[Install.NT.Services]
+Include = WUDFRD.inf
+Needs   = WUDFRD.NT.Services
+
+[Install.NT.Wdf]
+UmdfService            = HidDrivr, Service
+UmdfServiceOrder       = HidDrivr
+UmdfHostProcessSharing = ProcessSharingDisabled
+UmdfImpersonationLevel = Identification
+
+[Service]
+UmdfLibraryVersion = 2.15.0
+ServiceBinary      = %13%\hiddrivr.dll
+
+[Strings]
+Name   = "HidDrivr"
+Device = "HidDrivr virtual controller"

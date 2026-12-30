@@ -1,0 +1,40 @@
+# Builds the driver, installs it on a clean machine, runs every check, and removes it.
+name: build
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get the driver kit
+        shell: powershell
+        run: .\tools\get-wdk.ps1
+      - name: Build
+        shell: cmd
+        run: build.cmd
+      - name: Install
+        shell: powershell
+        run: .\install.ps1
+      - name: Check
+        shell: cmd
+        run: out\full.exe && out\press-a.exe
+      - name: Install again over it
+        shell: powershell
+        run: .\install.ps1
+      - name: Uninstall
+        shell: powershell
+        run: .\uninstall.ps1
+      - name: Pack
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory release | Out-Null
+          Copy-Item out\package, out\device.exe, out\press-a.exe, install.ps1, uninstall.ps1, README.md, LICENSE, driver\hiddrivr.h release -Recurse
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HidDrivr
+          path: release
