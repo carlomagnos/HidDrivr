@@ -19,6 +19,7 @@ ArchitecturesAllowed=x64os
 ArchitecturesInstallIn64BitMode=x64os
 MinVersion=10.0.22000
 WizardStyle=modern
+LicenseFile=terms.txt
 Compression=lzma2/max
 SolidCompression=yes
 OutputDir=out
@@ -68,9 +69,7 @@ begin
   Result := 'This adds a virtual Xbox controller driver to this PC.' + NewLine + NewLine +
     'Windows only installs signed drivers. Setup makes a certificate on this PC, trusts it, ' +
     'signs this driver with it, and destroys its private key at once, so nothing else can be signed with it.' + NewLine + NewLine +
-    'Uninstalling HidDrivr removes the driver and the certificate.' + NewLine + NewLine +
-    'Use it at your own risk. Some games, apps and other software don''t allow virtual controllers, and may ban your account. ' +
-    'Check their rules first. The authors aren''t responsible for any consequence of using it.';
+    'Uninstalling HidDrivr removes the driver and the certificate.';
 end;
 
 // Before anything is copied, so a failure leaves nothing behind.
