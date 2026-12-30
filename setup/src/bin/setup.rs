@@ -65,10 +65,10 @@ fn main() {
             Use it at your own risk. Some games, apps and other software don't allow virtual controllers, and may ban your \
             account. Check their rules first. The authors aren't responsible for any consequence of using it.\n\n\
             Windows only installs signed drivers. So this makes a certificate on this PC, trusts it, signs this driver with \
-            it, and destroys its private key. Uninstalling removes the driver and the certificate.",
+            it, and destroys its private key. Uninstalling removes the driver and the certificate.\n\n\
+            By installing it, you accept this and the license.",
         more: Some(("License", include_str!("../../../LICENSE"))),
-        act: Some("Install"),
-        accept: Some("I accept the license, and use it at my own risk"),
+        act: Some("Accept and install"),
         ..Default::default()
     };
     let code = run(&first, "Installing HidDrivr…", "HidDrivr is installed", "HidDrivr wasn't installed", install);

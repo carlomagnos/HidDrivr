@@ -142,24 +142,13 @@ pub struct Page<'a> {
     pub more: Option<(&'a str, &'a str)>,
     /// The button that goes on, besides Cancel. Without one there is only Close.
     pub act: Option<&'a str>,
-    /// Has to be ticked first.
-    pub accept: Option<&'a str>,
     pub error: bool,
-}
-
-unsafe extern "system" fn on_page(w: HWND, what: u32, value: WPARAM, _: LPARAM, _: isize) -> HRESULT {
-    match what as TASKDIALOG_NOTIFICATIONS {
-        TDN_CREATED => _ = unsafe { SendMessageW(w, TDM_ENABLE_BUTTON as u32, ACT as usize, 0) },
-        TDN_VERIFICATION_CLICKED => _ = unsafe { SendMessageW(w, TDM_ENABLE_BUTTON as u32, ACT as usize, value as isize) },
-        _ => {}
-    }
-    S_OK
 }
 
 /// Shows a page, and returns whether to go on.
 pub fn show(p: &Page) -> bool {
     let (window, title, text) = (wide(NAME), wide(p.title), wide(p.text));
-    let [act, accept, open, more] = [p.act, p.accept, p.more.map(|m| m.0), p.more.map(|m| m.1)].map(|t| t.map(wide));
+    let [act, open, more] = [p.act, p.more.map(|m| m.0), p.more.map(|m| m.1)].map(|t| t.map(wide));
     let or_null = |t: &Option<Vec<u16>>| t.as_ref().map_or(null(), |t| t.as_ptr());
     let button = TASKDIALOG_BUTTON { nButtonID: ACT, pszButtonText: or_null(&act) };
     let mut c = TASKDIALOGCONFIG {
@@ -169,7 +158,6 @@ pub fn show(p: &Page) -> bool {
         pszWindowTitle: window.as_ptr(),
         pszMainInstruction: title.as_ptr(),
         pszContent: text.as_ptr(),
-        pszVerificationText: or_null(&accept),
         pszExpandedInformation: or_null(&more),
         pszCollapsedControlText: or_null(&open),
         cxWidth: 280,
@@ -177,9 +165,6 @@ pub fn show(p: &Page) -> bool {
     };
     if act.is_some() {
         (c.cButtons, c.pButtons, c.nDefaultButton) = (1, &button, ACT);
-    }
-    if accept.is_some() {
-        c.pfCallback = Some(on_page);
     }
     if p.error {
         c.Anonymous1.pszMainIcon = TD_ERROR_ICON;
