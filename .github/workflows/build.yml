@@ -13,16 +13,12 @@ jobs:
       run:
         shell: powershell
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Get the driver kit
         run: .\tools\get-wdk.ps1
       - name: Build
         shell: cmd
         run: .\build.cmd
-      - name: Make the setup
-        run: |
-          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Qp setup.iss
-          exit $LASTEXITCODE
       - name: Install with the script
         run: .\install.ps1
       - name: Check
@@ -32,43 +28,30 @@ jobs:
         run: .\uninstall.ps1
       - name: Install with the setup
         run: |
-          $p = Start-Process out\HidDrivr-Setup.exe '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG=setup.log' -Wait -PassThru
-          Get-Content setup.log | Select-String 'HidDrivr|FAILED|signed|exit' | Select-Object -Last 25
+          $p = Start-Process out\HidDrivr-Setup.exe '/S' -Wait -PassThru -RedirectStandardError setup.log
+          Get-Content setup.log
           exit $p.ExitCode
       - name: Check what the setup installed
         shell: cmd
         run: out\full.exe && out\press-a.exe
       - name: Install again over it
         run: |
-          $p = Start-Process out\HidDrivr-Setup.exe '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG=again.log' -Wait -PassThru
-          Get-Content again.log | Select-String 'HidDrivr|FAILED|signed|exit' | Select-Object -Last 25
+          $p = Start-Process out\HidDrivr-Setup.exe '/S' -Wait -PassThru -RedirectStandardError again.log
+          Get-Content again.log
           exit $p.ExitCode
       - name: Uninstall as Windows does
         run: |
           $key = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where-Object DisplayName -like 'HidDrivr*'
           if (-not $key) { throw 'it is not among the installed apps' }
-          $p = Start-Process ($key.UninstallString.Trim('"')) '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait -PassThru
+          $p = Start-Process ($key.UninstallString.Trim('"')) '/S' -Wait -PassThru
           if ($p.ExitCode) { throw "the uninstaller failed: $($p.ExitCode)" }
+          Start-Sleep 10 # its folder goes right after it ends
           $left = @(pnputil /enum-drivers | Select-String hiddrivr) +
             @(Get-ChildItem Cert:\LocalMachine\Root, Cert:\LocalMachine\TrustedPublisher | Where-Object Subject -match HidDrivr) +
             @(Get-ChildItem HKLM:\SYSTEM\CurrentControlSet\Enum\SWD\HidDrivr -ErrorAction SilentlyContinue) +
             @(Get-Item "$env:ProgramFiles\HidDrivr" -ErrorAction SilentlyContinue)
           if ($left) { $left; throw 'something was left behind' }
           'Nothing is left.'
-      - name: Picture
-        run: |
-          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-          Start-Process out\HidDrivr-Setup.exe
-          Start-Sleep 6
-          $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds
-          $i = New-Object Drawing.Bitmap $b.Width, $b.Height
-          [Drawing.Graphics]::FromImage($i).CopyFromScreen(0, 0, 0, 0, $i.Size)
-          New-Item -ItemType Directory -Force pic | Out-Null
-          $i.Save("$pwd\pic\setup.png")
-      - uses: actions/upload-artifact@v4
-        with:
-          name: picture
-          path: pic
       - name: Pack
         run: |
           New-Item -ItemType Directory release\zip | Out-Null
@@ -76,7 +59,7 @@ jobs:
           Compress-Archive release\zip\* release\HidDrivr.zip
           Remove-Item release\zip -Recurse
           Copy-Item out\HidDrivr-Setup.exe release
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: HidDrivr
           path: release

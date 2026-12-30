@@ -88,8 +88,8 @@ powershell -ExecutionPolicy Bypass -File tools\get-wdk.ps1
 .\build.cmd
 ```
 
-`install.ps1` then installs what you built, and [Inno Setup](https://jrsoftware.org/isinfo.php) makes the
-setup from `setup.iss`. `out\full.exe` checks everything the controller does, and
+With [Rust](https://rustup.rs) installed, it also makes `out\HidDrivr-Setup.exe`. Without it, `install.ps1`
+installs what you built. `out\full.exe` checks everything the controller does, and
 measures it. [How it works](docs/HOW-IT-WORKS.md) explains the driver.
 
 ## License

@@ -39,8 +39,8 @@ container ID, because XInput skips the first slot for a device that belongs to t
 ## Signing
 
 The catalog in a release isn't signed. `install.ps1` signs it on the PC with a new certificate that is limited
-to code signing and can't issue other certificates. The certificate's key can't be exported, and it is deleted
-right after signing. The installer checks that it is gone, and works from a copy that only administrators can
+to code signing and can't issue other certificates. Only administrators can use the certificate's key, it can't
+be exported, and it is deleted right after signing. The installer checks that it is gone, and works from a copy that only administrators can
 change.
 
 ## Thanks

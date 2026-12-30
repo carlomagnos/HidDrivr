@@ -26,4 +26,13 @@ wdk\c\bin\10.0.26100.0\x86\Inf2Cat.exe /driver:out\package /os:10_CO_X64,10_NI_X
 %C% tools\device.c /Feout\device.exe /link swdevice.lib || exit /b 1
 %C% tests\full.c /Feout\full.exe /link xinput.lib cfgmgr32.lib advapi32.lib || exit /b 1
 %C% example\press-a.c /Feout\press-a.exe /link cfgmgr32.lib || exit /b 1
-echo Built. install.ps1 installs it.
+
+rem The setup. The uninstaller goes inside it, so it is built first. Paths of this PC stay out of both.
+where cargo >nul 2>nul || (echo Built without the setup, which needs Rust. install.ps1 installs it. & exit /b 0)
+set "CARGO_TARGET_DIR=%~dp0out\setup"
+set "RUSTFLAGS=-Ctarget-feature=+crt-static -Ccontrol-flow-guard=yes --remap-path-prefix=%USERPROFILE%=home --remap-path-prefix=%CD%=src"
+cargo build --locked --release --manifest-path setup\Cargo.toml --bin HidDrivr-Uninstall || exit /b 1
+copy /y out\setup\release\HidDrivr-Uninstall.exe out >nul
+cargo build --locked --release --manifest-path setup\Cargo.toml --features setup --bin HidDrivr-Setup || exit /b 1
+copy /y out\setup\release\HidDrivr-Setup.exe out >nul
+echo Built out\HidDrivr-Setup.exe
