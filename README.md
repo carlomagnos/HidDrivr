@@ -15,17 +15,21 @@ XInput see a controller in the first free slot. Rumble comes back to your progra
 
 You need Windows 11 on an x64 PC, and administrator rights once.
 
-Download the latest zip from [Releases](../../releases), extract it, open PowerShell in that folder and run:
+Download **HidDrivr-Setup.exe** from [Releases](../../releases/latest) and open it. If Windows says it
+protected your PC, choose **More info**, then **Run anyway**: the setup isn't signed by a company Windows knows.
+
+To remove it, open Windows Settings, **Apps**, **Installed apps**, and uninstall HidDrivr. That removes the
+driver, its device and its certificate.
+
+### Without the setup
+
+Download the zip instead, extract it, open PowerShell in that folder and run:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File install.ps1
 ```
 
-To remove the driver, its device and its certificate:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File uninstall.ps1
-```
+`uninstall.ps1` removes it the same way.
 
 ### What the installer trusts
 
@@ -76,7 +80,8 @@ powershell -ExecutionPolicy Bypass -File tools\get-wdk.ps1
 .\build.cmd
 ```
 
-`install.ps1` then installs what you built. `out\full.exe` checks everything the controller does, and
+`install.ps1` then installs what you built, and [Inno Setup](https://jrsoftware.org/isinfo.php) makes the
+setup from `setup.iss`. `out\full.exe` checks everything the controller does, and
 measures it. [How it works](docs/HOW-IT-WORKS.md) explains the driver.
 
 ## License

@@ -4,9 +4,16 @@
 # Windows only installs signed drivers. So this makes a certificate on this PC that can only sign code,
 # signs this one driver with it, and destroys its private key at once: nothing else can be signed with it.
 param([string]$Feeder, [string]$Log)
+if ($PSVersionTable.PSVersion.Major -eq 5) { $env:PSModulePath = "$PSHOME\Modules" } # only Windows' own modules
 $self = [Security.Principal.WindowsIdentity]::GetCurrent()
 $windowsPowerShell = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
-if (-not $Feeder) { $Feeder = $self.User.Value } # the only user who may feed the controller
+# The only user who may feed the controller: the one at this desktop, who may not be the administrator.
+if (-not $Feeder) {
+    $session = (Get-Process -Id $PID).SessionId
+    $Feeder = Get-CimInstance Win32_Process -Filter "Name = 'explorer.exe' AND SessionId = $session" -ErrorAction SilentlyContinue |
+        Select-Object -First 1 | Invoke-CimMethod -MethodName GetOwnerSid -ErrorAction SilentlyContinue | ForEach-Object Sid
+    if (-not $Feeder) { $Feeder = $self.User.Value }
+}
 if ($Feeder -notmatch '^S-1-[\d-]+$') { Write-Host "Feeder has to be a user's SID."; exit 1 }
 if (-not ([Security.Principal.WindowsPrincipal]$self).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
     $Log = Join-Path $PSScriptRoot 'install.log'

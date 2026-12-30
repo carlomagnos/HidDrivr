@@ -1,6 +1,7 @@
 # Removes the HidDrivr driver, its device and its certificate, and checks that all are gone.
 # Asks for administrator rights by itself. Safe to run again. Touches nothing of any other program.
 param([string]$Log)
+if ($PSVersionTable.PSVersion.Major -eq 5) { $env:PSModulePath = "$PSHOME\Modules" } # only Windows' own modules
 $self = [Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()
 if (-not $self.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
     $Log = Join-Path $PSScriptRoot 'uninstall.log'
