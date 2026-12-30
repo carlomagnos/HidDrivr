@@ -25,7 +25,9 @@ jobs:
         shell: cmd
         run: out\full.exe && out\press-a.exe
       - name: Uninstall with the script
-        run: .\uninstall.ps1
+        run: |
+          .\uninstall.ps1
+          exit $(if ($LASTEXITCODE -in 0, 3010) { 0 } else { 1 }) # 3010: done, but Windows wants a restart
       - name: Install with the setup
         run: |
           $p = Start-Process out\HidDrivr-Setup.exe '/S' -Wait -PassThru -RedirectStandardError setup.log
@@ -44,7 +46,7 @@ jobs:
           $key = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where-Object DisplayName -like 'HidDrivr*'
           if (-not $key) { throw 'it is not among the installed apps' }
           $p = Start-Process ($key.UninstallString.Trim('"')) '/S' -Wait -PassThru
-          if ($p.ExitCode) { throw "the uninstaller failed: $($p.ExitCode)" }
+          if ($p.ExitCode -notin 0, 3010) { throw "the uninstaller failed: $($p.ExitCode)" }
           Start-Sleep 10 # its folder goes right after it ends
           $left = @(pnputil /enum-drivers | Select-String hiddrivr) +
             @(Get-ChildItem Cert:\LocalMachine\Root, Cert:\LocalMachine\TrustedPublisher | Where-Object Subject -match HidDrivr) +

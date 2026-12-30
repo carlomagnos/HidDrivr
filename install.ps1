@@ -34,7 +34,7 @@ function Remove-Everything {
 }
 $id = 'SWD\HidDrivr\pad'
 $registry = 'HKLM:\SYSTEM\CurrentControlSet\Enum\SWD\HidDrivr'
-$changed = $false
+$changed = $inUse = $false
 $safe = $null
 try {
     # As built, in out\, or as released, next to this file.
@@ -47,8 +47,8 @@ try {
     if (Test-Path $registry) {
         Say 'Removing the version that is installed...'
         Remove-Everything
-        if ($removed -eq 3010) { throw 'the old version is still in use: restart Windows, then install again' }
-        if ($removed) { throw 'the old version could not be removed' }
+        $inUse = $removed -eq 3010 # usually the new one can start anyway
+        if ($removed -and -not $inUse) { throw 'the old version could not be removed' }
     }
 
     # A copy that only administrators can change.
@@ -100,6 +100,7 @@ try {
     $code = 0
 } catch {
     Say "FAILED: $($_.Exception.Message)"
+    if ($inUse) { Say 'The old version was still in use. Restart Windows, then install again.' }
     if ($changed) { Say 'Taking everything out again...'; Remove-Everything } else { Say 'Nothing new was installed.' }
     $code = 1
 } finally {
