@@ -67,6 +67,14 @@ DeviceIoControl(feed, (DWORD)IOCTL_HIDDRIVR_FEED, &pad, sizeof pad, NULL, 0, &n,
 - XInput only. Programs that use DirectInput, Windows.Gaming.Input or a browser's Gamepad API don't see it.
 - No Guide button.
 
+## Use at your own risk
+
+Some games, apps and other software don't allow virtual controllers, and may block them or ban your account.
+Check their rules first. If you use HidDrivr where it isn't allowed, you do so at your own risk.
+
+HidDrivr comes without any warranty. You use it at your own risk, and its authors aren't responsible for bans,
+lost accounts, damage or any other consequence of using it. See the [license](LICENSE).
+
 ## Build
 
 You need Visual Studio with C++ and the Windows SDK 10.0.26100. The first command downloads Microsoft's
